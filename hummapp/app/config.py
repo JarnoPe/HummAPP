@@ -71,10 +71,14 @@ class Settings(BaseSettings):
     # --- Juomismittaus: VAIN ANTERO ---
     DRINKING_HORSE_NAME: str = "Antero"
     WATER_EXTERNAL_ID: str = "WATER-METER-ANTERO-01"
-    # TODO: käytetään, kun tuotannon juomapalvelun provider toteutetaan
+    # HAMKin juoma-automaattirajapinta (water-15min). Käytössä, kun WATER_USE_MOCK=false
+    # ja osoite sekä avain on annettu. Avain kuuluu vain .env-tiedostoon, ei repoon.
     WATER_API_URL: str = ""
     WATER_API_KEY: str = ""
     WATER_FETCH_INTERVAL_MINUTES: int = 15
+    # Montako viimeisintä vuorokautta haetaan joka kerta (myöhässä tulevat lukemat ehtivät mukaan).
+    # Vanhemman historian saa haettua kerran nostamalla arvoa hetkeksi.
+    WATER_SYNC_DAYS: int = Field(2, ge=1, le=120)
     WATER_USE_MOCK: bool = True
 
     # --- Talli-ilma ---

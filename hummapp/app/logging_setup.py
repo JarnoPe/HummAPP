@@ -22,3 +22,5 @@ def configure_logging() -> None:
         handlers=handlers,
         force=True,
     )
+    # httpx kirjaa INFO-tasolla koko pyyntöosoitteen, jossa voi olla rajapinta-avain (?code=...)
+    logging.getLogger("httpx").setLevel(logging.WARNING)
