@@ -49,8 +49,8 @@ async def initialize_application() -> None:
         ensure_drinking_horse(db)
         if settings.SEED_DEMO_DATA:
             seed_demo_data(db)
-        if settings.WATER_USE_MOCK:
-            await water_service.sync_measurements(db)
+        # Testidata tai HAMKin rajapinta: uusin tieto heti käynnistyksessä
+        await water_service.sync_measurements(db)
         if settings.AIR_USE_MOCK:
             await air_quality_service.sync_air_readings(db)
     except Exception:

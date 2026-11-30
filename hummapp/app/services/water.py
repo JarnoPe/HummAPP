@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from app.config import settings
 from app.models import WaterMeasurement
 from app.providers.water_base import AbstractWaterProvider, WaterMeasurementDTO
+from app.providers.water_hamk import HamkWaterProvider
 from app.providers.water_mock import MockWaterProvider
 from app.services.horses import get_drinking_horse
 from app.services.system_events import record_system_event
@@ -31,9 +32,20 @@ class TodayWater:
     latest: Optional[WaterMeasurement]
 
 
+def build_water_provider() -> Optional[AbstractWaterProvider]:
+    """Testidata (WATER_USE_MOCK=true) tai HAMKin rajapinta. Ilman asetuksia ei haeta mitään."""
+    if settings.WATER_USE_MOCK:
+        return MockWaterProvider(settings.WATER_EXTERNAL_ID)
+    if settings.WATER_API_URL and settings.WATER_API_KEY:
+        return HamkWaterProvider()
+    logger.warning("Juomarajapinta ei ole käytössä: WATER_API_URL tai WATER_API_KEY puuttuu.")
+    return None
+
+
 class WaterService:
     def __init__(self, provider: Optional[AbstractWaterProvider] = None):
-        self.provider = provider or MockWaterProvider(settings.WATER_EXTERNAL_ID)
+        self.provider = provider if provider is not None else build_water_provider()
+        self._failing = False
 
     # --- Mittausten vastaanotto ------------------------------------------------
     def process_measurement_dto(
@@ -52,6 +64,12 @@ class WaterService:
             .first()
         )
         if existing:
+            if abs(existing.liters - dto.liters) > 1e-6:
+                # Lähde korjasi jo tallennetun jakson lukemaa
+                existing.liters = dto.liters
+                existing.raw_data_json = dto.raw_data_json
+                db.commit()
+                return existing, "UPDATED"
             return existing, "DUPLICATE_SKIPPED"
 
         if dto.external_water_id != settings.WATER_EXTERNAL_ID:
@@ -96,11 +114,20 @@ class WaterService:
 
     async def sync_measurements(self, db: Session) -> int:
         """Hakee uudet mittaukset juomapalvelusta. Palauttaa Anteroon liitettyjen uusien rivien määrän."""
+        if self.provider is None:
+            return 0
         try:
             measurements = await self.provider.fetch_recent_measurements()
-        except Exception:
-            logger.exception("Virhe juomamittausten noudossa")
+        except Exception as e:
+            # Viestissä ei ole rajapinnan osoitetta eikä avainta
+            logger.error("Virhe juomamittausten noudossa: %s", e)
+            if not self._failing:  # järjestelmätapahtuma vain ensimmäisestä virheestä, ei 15 min välein
+                record_system_event(db, "ERROR", "WATER", f"Juomamittausten nouto epäonnistui: {e}", {})
+            self._failing = True
             return 0
+        if self._failing:
+            logger.info("Juomamittausten nouto toimii taas.")
+        self._failing = False
         count = 0
         for dto in measurements:
             _, status = self.process_measurement_dto(dto, db)
