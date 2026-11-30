@@ -1,123 +1,34 @@
 {
   "read_only": true,
-  "generated_at": "2026-11-13T06:45:00Z",
+  "generated_at": "2026-11-30T12:11:54Z",
   "drinking_horse_name": "Antero",
   "horses": [
     {
       "id": 1,
       "name": "Antero",
-      "breed": "Suomenhevonen",
-      "birth_year": 2018,
-      "stall_box": "Karsina 4",
-      "description": "Pilottihankkeen juoma-automaatin seurantakohde. Rauhallinen ja tasainen juomarytmi.",
+      "breed": null,
+      "birth_year": null,
+      "stall_box": null,
+      "description": null,
       "active": true,
-      "created_at": "2026-11-01T08:00:00Z",
-      "notes": [],
-      "analyses": [
-        {
-          "id": 1,
-          "horse_id": 1,
-          "analysis_method": "Visuaalinen askellusanalyysi",
-          "analysis_timestamp": "2026-11-12T06:40:00Z",
-          "summary": "Symmetrinen ja puhdas ravi molempiin suuntiin, ei ontumishavaintoja.",
-          "status": "APPROVED"
-        }
-      ]
-    },
-    {
-      "id": 2,
-      "name": "Valo",
-      "breed": "Lämminverinen ravihevonen",
-      "birth_year": 2020,
-      "stall_box": "Karsina 2",
-      "description": "Liikeanalyysin ja NFC-videokuvauksen säännöllinen seurantaryhmä.",
-      "active": true,
-      "created_at": "2026-11-01T08:00:00Z",
+      "created_at": "2026-11-20T11:47:11Z",
       "notes": [],
       "analyses": []
     },
     {
-      "id": 3,
-      "name": "Sisu",
-      "breed": "Suomenhevonen",
-      "birth_year": 2017,
-      "stall_box": "Karsina 7",
-      "description": "Kuvausalueen testikohde ja harjoitusravaaja.",
+      "id": 2,
+      "name": "Sorppa",
+      "breed": null,
+      "birth_year": null,
+      "stall_box": null,
+      "description": null,
       "active": true,
-      "created_at": "2026-11-01T08:00:00Z",
+      "created_at": "2026-11-20T12:04:58Z",
       "notes": [],
       "analyses": []
     }
   ],
-  "water_daily": [
-    {
-      "date": "2026-11-06",
-      "total_liters": 32.0,
-      "measurement_count": 4
-    },
-    {
-      "date": "2026-11-07",
-      "total_liters": 36.5,
-      "measurement_count": 4
-    },
-    {
-      "date": "2026-11-08",
-      "total_liters": 29.8,
-      "measurement_count": 4
-    },
-    {
-      "date": "2026-11-09",
-      "total_liters": 38.2,
-      "measurement_count": 4
-    },
-    {
-      "date": "2026-11-10",
-      "total_liters": 34.0,
-      "measurement_count": 4
-    },
-    {
-      "date": "2026-11-11",
-      "total_liters": 41.5,
-      "measurement_count": 4
-    },
-    {
-      "date": "2026-11-12",
-      "total_liters": 35.1,
-      "measurement_count": 4
-    },
-    {
-      "date": "2026-11-13",
-      "total_liters": 34.2,
-      "measurement_count": 5
-    }
-  ],
-  "water_measurements": [
-    {
-      "id": 1,
-      "measured_at": "2026-11-13T06:10:00Z",
-      "liters": 6.8
-    }
-  ],
-  "air_readings": [
-    {
-      "id": 1,
-      "location": "Päätalli / Karsinakäytävä",
-      "measured_at": "2026-11-13T06:30:00Z",
-      "temperature": 11.4,
-      "humidity": 67.2,
-      "ammonia": 3.1,
-      "co2": 820,
-      "particulate_matter": 19.4
-    },
-    {
-      "id": 2,
-      "location": "Karsina 4 (Antero)",
-      "measured_at": "2026-11-13T06:30:00Z",
-      "temperature": 12.1,
-      "humidity": 69.5,
-      "ammonia": 3.6,
-      "co2": 880,
-      "particulate_matter": 22.1
-    }
-  ]
+  "water_daily": [],
+  "water_measurements": [],
+  "air_readings": []
 }
