@@ -8,7 +8,7 @@ ydinlogiikasta. Oletustoteutus tukee aikaleimallisia tiedostonimiä, kuten
 - Synology Surveillance Station: `<kamera>/<YYYYMMDD>AM/<kamera>-YYYYMMDD-HHMMSS-<unix>.mp4`
 - `YYYY-MM-DD/HH-MM-SS.mp4` -tyyliset rakenteet, joissa aikaleima on nimessä
 
-TÄRKEÄÄ LEIKKEEN OSUMATARKKUUDELLE (leike on vain 5 s + 13 s):
+TÄRKEÄÄ LEIKKEEN OSUMATARKKUUDELLE (leike on vain 15 s leimauksesta alkaen):
 1. Tiedostonimen aikaleima tulkitaan CAMERA_TIMEZONE-aikavyöhykkeessä
    (Synology tallentaa yleensä paikallisaikaan, Europe/Helsinki).
 2. Kameran ja puhelimen kellot pitää synkronoida NTP:llä.
@@ -112,6 +112,7 @@ class SynologyTimestampVideoResolver(VideoSourceResolverBase):
 
         event_utc = as_aware_utc(event_timestamp)
         clip_start = event_utc - datetime.timedelta(seconds=seconds_before)
+        clip_end = event_utc + datetime.timedelta(seconds=seconds_after)
         duration = float(seconds_before + seconds_after)
 
         candidates = sorted(self._find_candidates(clip_start), key=lambda c: c.start_utc)
@@ -126,7 +127,7 @@ class SynologyTimestampVideoResolver(VideoSourceResolverBase):
         else:
             # Tiedosto alkoi vasta leikkeen aikana (kamera aloitti uuden pätkän juuri ennen leimausta)
             chosen = candidates[0]
-            if chosen.start_utc > event_utc:
+            if chosen.start_utc >= clip_end:
                 return None
             offset = 0.0
             duration -= (chosen.start_utc - clip_start).total_seconds()
@@ -140,11 +141,21 @@ class SynologyTimestampVideoResolver(VideoSourceResolverBase):
             logger.info("Kameratallenne löytyi: %s, offset=%.1fs", chosen.path.name, offset)
             return VideoSourceMatch(chosen.path, offset, duration)
 
-        newer_exists = any(c.start_utc > chosen.start_utc for c in candidates)
-        if newer_exists and file_length > offset:
-            # Kamera vaihtoi tiedostoa kesken leikkeen -> otetaan se mitä on
+        newer = [c for c in candidates if c.start_utc > chosen.start_utc]
+        if newer and file_length > offset:
+            # Kamera vaihtoi tiedostoa kesken leikkeen. Otetaan se tiedosto, jossa leikkeestä on
+            # suurempi osa: jos vaihto osui heti leimauksen jälkeen, vanhassa on vain hetki kuvaa.
+            available = file_length - offset
+            following = newer[0]
+            in_following = (clip_end - following.start_utc).total_seconds()
+            if in_following > available:
+                following_length = self.probe(following.path)
+                if following_length is None:
+                    return None  # Seuraava tallenne on vielä kesken -> yritetään myöhemmin uudelleen
+                logger.warning("Leike %s jää vajaaksi tiedostonvaihdon takia", following.path.name)
+                return VideoSourceMatch(following.path, 0.0, min(in_following, following_length), partial=True)
             logger.warning("Leike %s jää vajaaksi tiedostonvaihdon takia", chosen.path.name)
-            return VideoSourceMatch(chosen.path, offset, file_length - offset, partial=True)
+            return VideoSourceMatch(chosen.path, offset, available, partial=True)
 
         return None  # Tallenne ei vielä kata koko leikettä -> yritetään myöhemmin uudelleen
 

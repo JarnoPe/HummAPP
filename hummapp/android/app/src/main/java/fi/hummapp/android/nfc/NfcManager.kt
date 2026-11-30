@@ -19,8 +19,8 @@ class NfcManager(private val context: Context) {
     private val debounceWindowMs = 5000L
 
     /**
-     * Viimeisimmän hyväksytyn tagiluvun hetki (epoch ms). Videoleike (5 s + 13 s) rajataan
-     * tämän hetken ympäriltä, joten aika otetaan talteen heti luvussa eikä vasta lähetettäessä.
+     * Viimeisimmän hyväksytyn tagiluvun hetki (epoch ms). Videoleike (15 s) rajataan
+     * tästä hetkestä alkaen, joten aika otetaan talteen heti luvussa eikä vasta lähetettäessä.
      */
     var lastReadAtMillis: Long = 0L
         private set

@@ -91,3 +91,39 @@ def test_old_files_outside_max_duration_ignored(tmp_path):
     make_files(tmp_path, ["CAM01_20261117_080000.mp4"])
     r = resolver(tmp_path, {"CAM01_20261117_080000.mp4": 99999.0})
     assert r.resolve_source(utc(2026, 11, 17, 10, 0, 0), 5, 5) is None
+
+
+def test_tag_only_clip_starts_at_tag(tmp_path):
+    make_files(tmp_path, ["CAM01_20261117_120000.mp4"])
+    r = resolver(tmp_path, {"CAM01_20261117_120000.mp4": 900.0})
+    match = r.resolve_source(utc(2026, 11, 17, 10, 5, 0), 0, 15)
+    assert match.clip_start_offset_seconds == pytest.approx(300.0)
+    assert match.duration_seconds == 15.0
+
+
+def test_rollover_right_after_tag_prefers_new_file(tmp_path):
+    # Leimaus 59 s kohdalla, kamera vaihtaa tiedostoa 60 s kohdalla -> vanhassa vain 1 s leikkeestä
+    names = ["CAM01_20261117_120000.mp4", "CAM01_20261117_120100.mp4"]
+    make_files(tmp_path, names)
+    r = resolver(tmp_path, {names[0]: 60.0, names[1]: 60.0})
+    match = r.resolve_source(utc(2026, 11, 17, 10, 0, 59), 0, 15)
+    assert match.file_path.name == names[1]
+    assert match.clip_start_offset_seconds == 0.0
+    assert match.duration_seconds == pytest.approx(14.0)
+    assert match.partial is True
+
+
+def test_rollover_waits_while_new_file_is_still_recording(tmp_path):
+    names = ["CAM01_20261117_120000.mp4", "CAM01_20261117_120100.mp4"]
+    make_files(tmp_path, names)
+    r = resolver(tmp_path, {names[0]: 60.0})  # uusi tiedosto ei vielä luettavissa
+    assert r.resolve_source(utc(2026, 11, 17, 10, 0, 59), 0, 15) is None
+
+
+def test_recording_started_just_after_tag(tmp_path):
+    # Tallenne alkaa 2 s leimauksen jälkeen (esim. liiketunnistus) -> otetaan loput 13 s
+    make_files(tmp_path, ["CAM01_20261117_120002.mp4"])
+    r = resolver(tmp_path, {"CAM01_20261117_120002.mp4": 60.0})
+    match = r.resolve_source(utc(2026, 11, 17, 10, 0, 0), 0, 15)
+    assert match.clip_start_offset_seconds == 0.0
+    assert match.duration_seconds == pytest.approx(13.0)
