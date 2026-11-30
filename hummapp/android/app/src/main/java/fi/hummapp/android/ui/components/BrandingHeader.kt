@@ -17,7 +17,7 @@ import fi.hummapp.android.ui.theme.KaseGold
 import fi.hummapp.android.ui.theme.KaseNavy
 
 /**
- * Yhtenäinen Euroopan unionin osarahoittama ja Kaustisen seutukunnan ylätunniste.
+ * Yhtenäinen ylätunniste: Euroopan unionin osarahoittama, Kaustisen seutukunta ja Kpedu.
  * Sijoitetaan mobiilisovelluksen yläosaan kaikissa näkymissä graafisen ohjeiston mukaisesti.
  */
 @Composable
@@ -45,14 +45,24 @@ fun EuKaseHeaderBanner(modifier: Modifier = Modifier) {
                         .weight(1f, fill = false)
                 )
                 Spacer(modifier = Modifier.width(12.dp))
-                Image(
-                    painter = painterResource(id = R.drawable.kase_logo),
-                    contentDescription = "Kaustisen seutukunta",
-                    contentScale = ContentScale.Fit,
-                    modifier = Modifier
-                        .height(51.dp)
-                        .weight(1f, fill = false)
-                )
+                // Toteuttajat: Kaustisen seutukunta ja Kpedu
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Image(
+                        painter = painterResource(id = R.drawable.kase_logo),
+                        contentDescription = "Kaustisen seutukunta",
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier.height(51.dp)
+                    )
+                    Image(
+                        painter = painterResource(id = R.drawable.kpedu_logo),
+                        contentDescription = "Kpedu – Keski-Pohjanmaan koulutusyhtymä",
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier.height(22.dp)
+                    )
+                }
             }
             // Kaustisen seutukunnan kolmivärinen ohut korostusviiva
             Row(modifier = Modifier.fillMaxWidth().height(3.dp)) {

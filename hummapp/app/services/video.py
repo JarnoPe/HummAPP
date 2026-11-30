@@ -1,14 +1,20 @@
 """
 NFC-tapahtuman videoleikkaus.
 
-Leike on oletuksena 5 s ennen ja 13 s jälkeen NFC-leimauksen (VIDEO_SECONDS_BEFORE /
-VIDEO_SECONDS_AFTER). Rajaus on lyhyt, koska talutuksessa kameran eteen tulee pian seuraava eläin.
+Leike alkaa oletuksena NFC-leimauksesta ja kestää 15 s (VIDEO_SECONDS_BEFORE=0 /
+VIDEO_SECONDS_AFTER=15). Rajaus on lyhyt, koska talutuksessa kameran eteen tulee pian seuraava eläin.
+
+Nopeus: H.264-tallenteesta videovirta kopioidaan sellaisenaan (VIDEO_CUT_MODE=auto). Kopio valmistuu
+alle sekunnissa, kun uudelleenkoodaus vie NASin prosessorilla kymmeniä sekunteja. Kopio alkaa
+lähimmästä avainkuvasta ennen leimausta, joten leikkeen alussa voi olla enintään yhden avainkuvavälin
+(kameran GOP, tyypillisesti 1–2 s) verran kuvaa ennen leimausta.
 
 FFmpeg ja tiedostohaku ajetaan niin, etteivät ne pysäytä FastAPIn event looppia:
 FFmpeg asyncio-aliprosessina ja kamerahakemiston läpikäynti säikeessä.
 """
 import asyncio
 import logging
+import subprocess
 from pathlib import Path
 from typing import List, Optional, Tuple
 
@@ -52,15 +58,53 @@ def build_clip_relative_path(event: NfcEvent) -> str:
     return f"{horse_folder}/{ts:%Y}/{ts:%m}/event_{event.id}_{ts:%Y%m%d_%H%M%S}.mp4"
 
 
-def build_cut_command(match: VideoSourceMatch, destination: Path) -> List[str]:
-    # -ss ennen -i: nopea haku. Uudelleenkoodaus takaa tarkan aloituskohdan myös
-    # avainkuvien välistä (tärkeää, kun leike on lyhyt).
+# Koodekit, jotka selaimet ja Android-puhelimet toistavat varmasti -> videovirran voi kopioida
+COPYABLE_VIDEO_CODECS = {"h264"}
+
+
+def probe_video_codec(path: Path) -> Optional[str]:
+    """Palauttaa tiedoston ensimmäisen videovirran koodekin (esim. "h264", "hevc") tai None."""
+    try:
+        proc = subprocess.run(
+            ["ffprobe", "-v", "error", "-select_streams", "v:0",
+             "-show_entries", "stream=codec_name", "-of", "csv=p=0", str(path)],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            timeout=15,
+            check=False,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    if proc.returncode != 0:
+        return None
+    return proc.stdout.decode().strip().lower() or None
+
+
+def should_copy_video(codec: Optional[str], mode: Optional[str] = None) -> bool:
+    mode = mode or settings.VIDEO_CUT_MODE
+    if mode == "copy":
+        return True
+    if mode == "reencode":
+        return False
+    return codec in COPYABLE_VIDEO_CODECS
+
+
+def build_cut_command(match: VideoSourceMatch, destination: Path, copy_video: bool = False) -> List[str]:
+    # -ss ennen -i: nopea haku suoraan oikeaan kohtaan tiedostossa.
+    if copy_video:
+        # Videovirta kopioidaan sellaisenaan: alkaa lähimmästä avainkuvasta ennen -ss-kohtaa.
+        video_args = ["-c:v", "copy", "-avoid_negative_ts", "make_zero"]
+    else:
+        # Uudelleenkoodaus: tarkka aloituskohta myös avainkuvien välistä, mutta hidas.
+        video_args = ["-c:v", "libx264", "-preset", "veryfast", "-crf", "24", "-pix_fmt", "yuv420p"]
     return [
         "ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
         "-ss", f"{max(0.0, match.clip_start_offset_seconds):.3f}",
         "-i", str(match.file_path),
         "-t", f"{match.duration_seconds:.3f}",
-        "-c:v", "libx264", "-preset", "veryfast", "-crf", "24",
+        "-map", "0:v:0", "-map", "0:a:0?",
+        *video_args,
+        # Ääni koodataan aina AAC:ksi (kevyt): kameroiden G.711-ääni ei sovi MP4-tiedostoon.
         "-c:a", "aac",
         "-movflags", "+faststart",
         str(destination),
@@ -172,6 +216,13 @@ class VideoService:
     ) -> Tuple[bool, Optional[str], bool]:
         """Palauttaa (onnistui, virhe, onko testisignaalivideo)."""
         if match:
+            codec = await asyncio.to_thread(probe_video_codec, match.file_path)
+            if should_copy_video(codec):
+                ok, err = await run_ffmpeg(build_cut_command(match, destination, copy_video=True),
+                                           FFMPEG_CUT_TIMEOUT_SECONDS)
+                if ok:
+                    return True, None, False
+                logger.warning("Videovirran kopiointi epäonnistui (%s) -> koodataan uudelleen.", err)
             ok, err = await run_ffmpeg(build_cut_command(match, destination), FFMPEG_CUT_TIMEOUT_SECONDS)
             return ok, err, False
         if settings.ENABLE_MOCK_CAMERA_FALLBACK:

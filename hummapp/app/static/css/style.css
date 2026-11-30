@@ -145,6 +145,8 @@ code, .code {
     align-items: center;
 }
 .funding-bar img { height: 46px; width: auto; display: block; }
+.funding-bar__partners { display: flex; align-items: center; gap: var(--space-4); }
+.funding-bar .funding-bar__kpedu { height: 24px; }
 .brand-stripe { display: grid; grid-template-columns: 1fr 1fr 2fr; height: 4px; }
 .brand-stripe span:nth-child(1) { background: var(--gold); }
 .brand-stripe span:nth-child(2) { background: var(--crimson); }
@@ -702,6 +704,8 @@ textarea.input { min-height: 88px; resize: vertical; }
     :root { --fs-xl: 1.6rem; --fs-display: 2.1rem; }
     .funding-bar__inner { padding: 6px var(--space-4); }
     .funding-bar img { height: 30px; }
+    .funding-bar__partners { gap: var(--space-3); }
+    .funding-bar .funding-bar__kpedu { height: 16px; }
     .topbar__inner { padding: 0 var(--space-4); height: 52px; }
     .mainnav { display: none; }
     .usermenu__role, .usermenu__name { display: none; }

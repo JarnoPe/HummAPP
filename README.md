@@ -8,7 +8,7 @@ Tämä README on tarkoitettu organisaatioille ja kehittäjille, jotka harkitseva
 
 ## Mitä järjestelmä tekee
 
-- **NFC-leimaus ja videoleike.** Android-sovellus lukee hevosen NFC-tagin ja lähettää leimauksen tallin palvelimelle. Palvelin etsii kameratallenteen, leikkaa siitä 18 sekunnin leikkeen (5 s ennen ja 13 s jälkeen leimauksen) ja liittää sen hevoseen. Rajaus on säädettävissä.
+- **NFC-leimaus ja videoleike.** Android-sovellus lukee hevosen NFC-tagin ja lähettää leimauksen tallin palvelimelle. Palvelin etsii kameratallenteen, leikkaa siitä 15 sekunnin leikkeen leimauksesta alkaen ja liittää sen hevoseen. Rajaus on säädettävissä.
 - **Videoiden tarkastus.** Tallin henkilökunta hyväksyy tai hylkää leikkeet. Hylätyt leikkeet poistuvat automaattisesti säilytysajan jälkeen.
 - **Hevosrekisteri.** Hevoset, karsinat, NFC-tagit ja hevoskohtaiset muistiinpanot.
 - **Juomaseuranta.** Juoma-automaatin mittaukset ja vuorokausikulutus. Pilotissa seurataan yhtä hevosta.
@@ -103,7 +103,8 @@ Täydellinen, kommentoitu luettelo on tiedostossa [`hummapp/.env.example`](humma
 | `SECRET_KEY` | Tunnisteiden allekirjoitusavain (pakollinen, `openssl rand -hex 32`) |
 | `ADMIN_USERNAME`, `ADMIN_PASSWORD` | Ensimmäinen ylläpitäjä (pakollinen, vähintään 12 merkkiä) |
 | `APP_TIMEZONE`, `CAMERA_TIMEZONE` | Raportoinnin ja kameran tiedostonimien aikavyöhykkeet |
-| `VIDEO_SECONDS_BEFORE`, `VIDEO_SECONDS_AFTER` | Leikkeen rajaus leimauksen ympäriltä (oletus 5 ja 13 s) |
+| `VIDEO_SECONDS_BEFORE`, `VIDEO_SECONDS_AFTER` | Leikkeen rajaus leimauksen ympäriltä (oletus 0 ja 15 s) |
+| `VIDEO_CUT_MODE` | `auto` kopioi H.264-tallenteen ilman uudelleenkoodausta (nopein), `reencode` koodaa aina uudelleen |
 | `VIDEO_RETRY_INTERVAL_SECONDS`, `VIDEO_MAX_RETRIES` | Kuinka kauan kameratallenteen valmistumista odotetaan |
 | `VIDEO_REJECTED_RETENTION_DAYS` | Hylättyjen leikkeiden säilytysaika |
 | `ALLOWED_ORIGINS`, `COOKIE_SECURE` | CORS julkiselle sivulle ja evästeen HTTPS-vaatimus |

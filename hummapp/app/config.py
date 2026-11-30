@@ -1,4 +1,4 @@
-from typing import List
+from typing import List, Literal
 
 from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -40,14 +40,20 @@ class Settings(BaseSettings):
     VIDEO_OUTPUT_PATH: str = "/videos"
     CAMERA_SOURCE_PATH: str = "/camera"
     CAMERA_TIMEZONE: str = "Europe/Helsinki"
-    # Leike 5 s ennen ja 13 s jälkeen NFC-leimauksen (yhteensä 18 s). Rajaus on lyhyt,
-    # koska talutuksessa kameran eteen tulee pian jo seuraava eläin.
-    VIDEO_SECONDS_BEFORE: int = Field(5, ge=0, le=60)
-    VIDEO_SECONDS_AFTER: int = Field(13, ge=1, le=60)
+    # Leike alkaa NFC-leimauksesta ja kestää 15 s. Rajaus on lyhyt, koska talutuksessa
+    # kameran eteen tulee pian jo seuraava eläin.
+    VIDEO_SECONDS_BEFORE: int = Field(0, ge=0, le=60)
+    VIDEO_SECONDS_AFTER: int = Field(15, ge=1, le=60)
+    # auto = H.264-tallenteesta kopioidaan videovirta sellaisenaan (nopea, ei uudelleenkoodausta),
+    #        muut koodekit (esim. H.265) koodataan H.264:ksi, jotta selain ja puhelin toistavat ne.
+    # copy = aina kopio, reencode = aina uudelleenkoodaus (tarkin aloituskohta, hitain).
+    VIDEO_CUT_MODE: Literal["auto", "copy", "reencode"] = "auto"
     # Kameran yksittäisen tallennetiedoston maksimipituus (sekuntia)
     CAMERA_FILE_MAX_DURATION_SECONDS: int = 3600
-    VIDEO_RETRY_INTERVAL_SECONDS: int = 5
-    VIDEO_MAX_RETRIES: int = 12
+    # Tallenteen valmistumista tarkistetaan 2 s välein (yhteensä 30 * 2 s = 60 s). Tiheämpi
+    # tarkistus lyhentää viivettä tiedoston sulkeutumisen ja leikkauksen välillä.
+    VIDEO_RETRY_INTERVAL_SECONDS: int = 2
+    VIDEO_MAX_RETRIES: int = 30
     VIDEO_REJECTED_RETENTION_DAYS: int = 30
     # Jos puhelimen ja palvelimen kello eroavat tätä enemmän, kirjataan varoitus
     NFC_CLOCK_SKEW_WARNING_SECONDS: int = 2

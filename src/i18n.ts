@@ -18,6 +18,7 @@ const fi = {
   homeAria: 'HummAPP – etusivu',
   euAlt: 'Euroopan unionin osarahoittama',
   kaseAlt: 'Kaustisen seutukunta',
+  kpeduAlt: 'Kpedu – Keski-Pohjanmaan koulutusyhtymä',
   navAria: 'Päävalikko',
   nav: { overview: 'Katsaus', horses: 'Hevoset', water: 'Vedenkulutus', environment: 'Talli-ilma' },
   loading: 'Ladataan tietoja',
@@ -149,7 +150,7 @@ const fi = {
   footContacts: 'Yhteystiedot',
   contacts: [
     { n: 'Jarno Peltola', r: 'Projektipäällikkö, Kaustisen seutukunta', e: 'jarno.peltola@kaustisenseutukunta.fi' },
-    { n: 'Marika Kuutti', r: 'Projektikoordinaattori, Kpedu', e: 'marika.kuutti@kpedu.fi' },
+    { n: 'Marika Kuutti', r: 'Tallimestari, Kpedu', e: 'marika.kuutti@kpedu.fi' },
   ],
 
   metrics: {
@@ -186,6 +187,7 @@ const en: Strings = {
   homeAria: 'HummAPP – home',
   euAlt: 'Co-funded by the European Union',
   kaseAlt: 'Kaustinen sub-region',
+  kpeduAlt: 'Kpedu – Federation of Education in Central Ostrobothnia',
   navAria: 'Main menu',
   nav: { overview: 'Overview', horses: 'Horses', water: 'Water use', environment: 'Stable air' },
   loading: 'Loading data',
@@ -317,7 +319,7 @@ const en: Strings = {
   footContacts: 'Contacts',
   contacts: [
     { n: 'Jarno Peltola', r: 'Project Manager, Kaustinen sub-region', e: 'jarno.peltola@kaustisenseutukunta.fi' },
-    { n: 'Marika Kuutti', r: 'Project Coordinator, Kpedu', e: 'marika.kuutti@kpedu.fi' },
+    { n: 'Marika Kuutti', r: 'Stable Manager, Kpedu', e: 'marika.kuutti@kpedu.fi' },
   ],
 
   metrics: {

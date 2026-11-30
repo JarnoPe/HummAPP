@@ -327,14 +327,24 @@ export default function App() {
               alt="hummapp.fi"
               width={494}
               height={128}
-              className="h-8 sm:h-12 w-auto max-w-full object-contain"
+              className="h-7 sm:h-12 w-auto max-w-full object-contain"
             />
           </a>
-          <img
-            src="/assets/aistudio/KASE_logo_4a01b836.png"
-            alt={s.kaseAlt}
-            className="h-12 sm:h-16 w-auto object-contain"
-          />
+          {/* Toteuttajat: Kaustisen seutukunta ja Kpedu */}
+          <div className="flex items-center gap-3 sm:gap-5 shrink-0">
+            <img
+              src="/assets/aistudio/KASE_logo_4a01b836.png"
+              alt={s.kaseAlt}
+              className="h-12 sm:h-16 w-auto object-contain"
+            />
+            <img
+              src="/assets/kpedu-logo.png"
+              alt={s.kpeduAlt}
+              width={800}
+              height={211}
+              className="h-5 sm:h-8 w-auto object-contain"
+            />
+          </div>
         </div>
         <div className="h-1 w-full flex" aria-hidden="true">
           <div className="w-1/4 bg-[#FDBE4F]" />
