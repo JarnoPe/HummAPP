@@ -37,6 +37,7 @@ const fi = {
   airHeadlineBad: 'Talli-ilmassa on korjattavaa',
   airHeadlineGood: 'Talli-ilma on suositusten mukainen',
   airHeadlineMostly: 'Talli-ilma on pääosin hyvä',
+  airHeadlineNone: 'Talli-ilman seuranta alkaa myöhemmin',
   latestMeasurement: 'Viimeisin mittaus',
   goodOf: (n: number) => `/ ${n} mittaria hyvällä tasolla`,
   avgNow: (now: string) => `vrk:n keskiarvo · nyt ${now}`,
@@ -83,7 +84,7 @@ const fi = {
   sourcesLawAfter:
     'ei anna lukuarvoja. Vihreä noudattaa lähteiden suositusta; keltaisen ja punaisen rajat ovat HummAPPin tulkinta.',
 
-  horsesIntro: 'Pilotissa seurattavat hevoset, niiden liikeanalyysit ja tallin kirjaamat muistiinpanot.',
+  horsesIntro: 'Pilotissa seurattavat hevoset.',
   searchLabel: 'Hae hevosta',
   searchPlaceholder: 'Nimi, rotu tai karsina',
   noSearchResults: (q: string) => `Haulla “${q}” ei löytynyt hevosia.`,
@@ -206,6 +207,7 @@ const en: Strings = {
   airHeadlineBad: 'The stable air needs attention',
   airHeadlineGood: 'The stable air meets the recommendations',
   airHeadlineMostly: 'The stable air is mostly good',
+  airHeadlineNone: 'Stable air monitoring starts later',
   latestMeasurement: 'Latest measurement',
   goodOf: (n: number) => `/ ${n} indicators at a good level`,
   avgNow: (now: string) => `24 h average · now ${now}`,
@@ -252,7 +254,7 @@ const en: Strings = {
   sourcesLawAfter:
     'gives no numerical values. Green follows the sources’ recommendations; the orange and red limits are HummAPP’s interpretation.',
 
-  horsesIntro: 'The horses monitored in the pilot, their movement analyses and the notes recorded by the stable.',
+  horsesIntro: 'The horses monitored in the pilot.',
   searchLabel: 'Search horses',
   searchPlaceholder: 'Name, breed or stall',
   noSearchResults: (q: string) => `No horses found for “${q}”.`,
