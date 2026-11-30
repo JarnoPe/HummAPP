@@ -1039,8 +1039,10 @@ function OverviewPage({
   const tempDef = METRICS[0];
 
   const s = t();
-  const headline =
-    levels.some((l) => l.level === 'bad')
+  const hasAir = airReadings.length > 0;
+  const headline = !hasAir
+    ? s.airHeadlineNone
+    : levels.some((l) => l.level === 'bad')
       ? s.airHeadlineBad
       : levels.every((l) => l.level === 'good')
         ? s.airHeadlineGood
@@ -1083,8 +1085,12 @@ function OverviewPage({
 
             {/* Ilmanlaadun yhteenveto */}
             <div className="rounded-2xl bg-[#22396B] border border-white/10 p-6 sm:p-7">
-              <p className="text-sm text-[#C0E1F0]">{s.latestMeasurement}{latestAir?.location ? ` · ${latestAir.location}` : ''}</p>
+              <p className="text-sm text-[#C0E1F0]">{hasAir ? s.latestMeasurement : s.nav.environment}{latestAir?.location ? ` · ${latestAir.location}` : ''}</p>
               <p className="font-display text-2xl font-semibold text-white mt-1">{headline}</p>
+              {!hasAir ? (
+                <p className="mt-3 text-base text-[#DCEEF6] leading-relaxed">{s.noAir}</p>
+              ) : (
+              <>
               <p className="mt-4 flex items-baseline gap-2">
                 <span className="font-display text-6xl font-semibold tabular-nums text-white">{goodCount}</span>
                 <span className="text-lg text-[#C0E1F0]">{s.goodOf(METRICS.length)}</span>
@@ -1121,6 +1127,8 @@ function OverviewPage({
                   </li>
                 ))}
               </ul>
+              </>
+              )}
             </div>
           </div>
         </PageContainer>
@@ -1413,6 +1421,8 @@ function HorseDetail({ horse, drinkingHorse }: { horse: PublicHorse; drinkingHor
         {horse.description && <p className="text-base leading-relaxed mt-6 max-w-[65ch]">{horse.description}</p>}
       </div>
 
+      {/* Liikeanalyysejä ja muistiinpanoja ei julkaista NAS:n tilannekuvassa -> osio vain, jos dataa on */}
+      {(horse.analyses.length > 0 || horse.notes.length > 0) && (
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className={`${CARD} p-6`}>
           <h3 className="font-display text-lg font-semibold text-[#1B325E]">
@@ -1465,6 +1475,7 @@ function HorseDetail({ horse, drinkingHorse }: { horse: PublicHorse; drinkingHor
           )}
         </div>
       </div>
+      )}
     </>
   );
 }

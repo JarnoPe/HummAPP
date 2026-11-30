@@ -62,6 +62,16 @@ class Settings(BaseSettings):
     # Muistiinpanot voivat sisältää terveysmerkintöjä -> oletuksena ei julkaista
     PUBLIC_INCLUDE_NOTES: bool = False
 
+    # --- hummapp.fi:n tilannekuva GitHubiin ---
+    # NAS vie julkisen tilannekuvan (hevoset ja vedenkulutus) repon public/public-data.json-tiedostoon.
+    # Token: GitHubin fine-grained token, vain tämä repo, oikeus Contents: Read and write.
+    PUBLIC_SNAPSHOT_ENABLED: bool = False
+    PUBLIC_SNAPSHOT_GITHUB_TOKEN: str = ""
+    PUBLIC_SNAPSHOT_REPO: str = "JarnoPe/HummAPP"
+    PUBLIC_SNAPSHOT_BRANCH: str = "main"
+    PUBLIC_SNAPSHOT_FILE: str = "public/public-data.json"
+    PUBLIC_SNAPSHOT_INTERVAL_MINUTES: int = Field(60, ge=5)
+
     # --- Juomismittaus: VAIN ANTERO ---
     DRINKING_HORSE_NAME: str = "Antero"
     WATER_EXTERNAL_ID: str = "WATER-METER-ANTERO-01"
