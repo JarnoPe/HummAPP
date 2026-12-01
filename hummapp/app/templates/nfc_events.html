@@ -1,11 +1,11 @@
 {% extends "base.html" %}
 {% from "_ui.html" import clip_card with context %}
-{% block title %}Videot{% endblock %}
+{% block title %}Leimaukset{% endblock %}
 {% block content %}
 <div class="page-head">
     <div>
         <h1>Videoleikkeiden tarkastus</h1>
-        <p>Jokaisesta riimutagin leimauksesta leikataan {{ clip_seconds }} sekunnin video: {{ clip_before }} s ennen ja {{ clip_after }} s jälkeen leimauksen. Katso leike ja merkitse, onnistuiko kuvaus.</p>
+        <p>Jokaisesta riimutagin leimauksesta leikataan {{ clip_seconds }} sekunnin video{% if clip_before %}: {{ clip_before }} s ennen ja {{ clip_after }} s jälkeen leimauksen{% else %} leimauksesta alkaen{% endif %}. Katso leike ja merkitse, onnistuiko kuvaus. Hyväksytyt leikkeet löytyvät <a href="/web/videos">Videot</a>-sivulta.</p>
     </div>
 </div>
 

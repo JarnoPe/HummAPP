@@ -5,6 +5,7 @@ jota myös REST-API käyttää – reitit vain lukevat lomakkeet ja renderöivä
 import datetime
 from pathlib import Path
 from typing import Optional
+from urllib.parse import urlencode
 
 from fastapi import APIRouter, Depends, Form, HTTPException, Request, status
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
@@ -360,6 +361,45 @@ def delete_clip_web(clip_id: int, next: Optional[str] = None, db: Session = Depe
     except video_review.ClipNotFound:
         raise HTTPException(status_code=404, detail="Videoleikettä ei löydy.")
     return redirect(safe_next(next), "poistettu")
+
+
+VIDEOS_PER_PAGE = 12
+
+
+@router.get("/web/videos", response_class=HTMLResponse)
+def videos_page(request: Request, haku: Optional[str] = None, hevonen: Optional[int] = None, sivu: int = 1,
+                db: Session = Depends(get_db), user: User = Depends(require_web_user)):
+    """Hyväksytyt videoleikkeet: haku hevosen nimellä tai kuvauspaikalla, suodatus hevosen mukaan."""
+    haku = (haku or "").strip()[:64] or None
+    query = video_review.approved_clips_query(db, horse_id=hevonen, search=haku)
+    total = query.count()
+    pages = max(1, -(-total // VIDEOS_PER_PAGE))
+    sivu = min(max(1, sivu), pages)
+    clips = query.offset((sivu - 1) * VIDEOS_PER_PAGE).limit(VIDEOS_PER_PAGE).all()
+
+    # Suodatusvalikkoon hevoset, joilla on hyväksyttyjä videoita
+    horse_rows = (
+        db.query(Horse.id, Horse.name)
+        .join(NfcEvent, NfcEvent.horse_id == Horse.id)
+        .join(VideoClip, VideoClip.nfc_event_id == NfcEvent.id)
+        .filter(VideoClip.status == ClipStatus.APPROVED.value, VideoClip.deleted_at.is_(None))
+        .distinct()
+        .order_by(Horse.name.asc())
+        .all()
+    )
+    selected_horse = next((h for h in horse_rows if h.id == hevonen), None)
+
+    def page_url(page: int) -> str:
+        params = {"haku": haku, "hevonen": hevonen, "sivu": page if page > 1 else None}
+        query_string = urlencode({k: v for k, v in params.items() if v})
+        return "/web/videos" + (f"?{query_string}" if query_string else "")
+
+    return render(
+        request, "videos.html", user, "videos", db,
+        clips=clips, total=total, page=sivu, pages=pages, page_url=page_url,
+        haku=haku or "", hevonen=hevonen, horses=horse_rows, selected_horse=selected_horse,
+        any_approved=total > 0 or video_review.approved_clips_query(db).count() > 0,
+    )
 
 
 @router.get("/web/nfc-events/status")

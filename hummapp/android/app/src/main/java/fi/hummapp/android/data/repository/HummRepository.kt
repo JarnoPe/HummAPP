@@ -187,6 +187,17 @@ class HummRepository(
         }
     }
 
+    /** Hyväksytyt videoleikkeet uusimmasta alkaen (Videot-välilehti). */
+    suspend fun getApprovedClips(horseId: Int? = null): Result<List<ApprovedClip>> {
+        return try {
+            val resp = api.getApprovedClips(horseId)
+            if (resp.isSuccessful && resp.body() != null) Result.success(resp.body()!!)
+            else Result.failure(Exception(parseErrorDetail(resp.errorBody()?.string(), "Videoiden haku epäonnistui")))
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
     suspend fun getVideoClip(clipId: Int): Result<VideoClip> {
         return try {
             val resp = api.getVideoClip(clipId)

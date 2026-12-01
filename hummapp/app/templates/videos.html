@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}Videot{% endblock %}
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>Hyväksytyt videot</h1>
+        <p>Tarkastuksessa onnistuneiksi merkityt videoleikkeet, uusin ensin. Uudet leikkeet tarkastetaan <a href="/web/nfc-events">Leimaukset</a>-sivulla.</p>
+    </div>
+</div>
+
+<form class="toolbar" action="/web/videos" method="get" role="search">
+    <div class="toolbar__search">
+        <label for="video-search">Hae</label>
+        <input class="input" type="search" id="video-search" name="haku" value="{{ haku }}" maxlength="64"
+               placeholder="Hevosen nimi tai kuvauspaikka" autocomplete="off">
+    </div>
+    <div class="toolbar__filter">
+        <label for="video-horse">Hevonen</label>
+        <select class="input" id="video-horse" name="hevonen">
+            <option value="">Kaikki hevoset</option>
+            {% for h in horses %}
+            <option value="{{ h.id }}"{% if h.id == hevonen %} selected{% endif %}>{{ h.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <button class="btn btn--primary toolbar__submit" type="submit">Näytä videot</button>
+</form>
+
+{% if haku or selected_horse %}
+<div class="active-filters" aria-label="Käytössä olevat suodattimet">
+    {% if haku %}<a class="filter-chip" href="{{ '/web/videos' ~ ('?hevonen=' ~ hevonen if hevonen else '') }}" aria-label="Poista haku {{ haku }}">Haku: {{ haku }} <span aria-hidden="true">×</span></a>{% endif %}
+    {% if selected_horse %}<a class="filter-chip" href="{{ '/web/videos' ~ ('?haku=' ~ (haku|urlencode) if haku else '') }}" aria-label="Poista hevossuodatin {{ selected_horse.name }}">Hevonen: {{ selected_horse.name }} <span aria-hidden="true">×</span></a>{% endif %}
+    <a class="btn btn--quiet" href="/web/videos">Tyhjennä kaikki</a>
+</div>
+{% endif %}
+
+<section class="panel videolist" aria-labelledby="videolist-count">
+    <div class="panel__head">
+        <p class="panel__note" id="videolist-count"><span class="num">{{ total }}</span> {{ 'video' if total == 1 else 'videota' }}{% if pages > 1 %} · sivu {{ page }}/{{ pages }}{% endif %}</p>
+    </div>
+    <div class="panel__body">
+        {% if clips %}
+        <ul class="videogrid">
+            {% for clip in clips %}{% set ev = clip.nfc_event %}
+            <li class="videocard">
+                <div class="videocard__media">
+                    <video controls playsinline preload="{{ 'metadata' if loop.index <= 4 else 'none' }}" src="/api/video-clips/{{ clip.id }}/download"
+                           aria-label="Videoleike: {{ ev.horse.name if ev.horse else 'tuntematon hevonen' }}, {{ ev.phone_timestamp|local_time('%d.%m.%Y klo %H.%M') }}"></video>
+                </div>
+                <div class="videocard__info">
+                    <div class="videocard__horse">
+                        {% if ev.horse %}<a href="/web/horses/{{ ev.horse.id }}">{{ ev.horse.name }}</a>{% else %}Tuntematon hevonen{% endif %}
+                    </div>
+                    <div class="videocard__meta">
+                        <span class="num">{{ ev.phone_timestamp|local_time('%d.%m.%Y klo %H.%M') }}</span>
+                        <span>{{ ev.location or 'kuvausalue-1' }}</span>
+                    </div>
+                    <div class="videocard__foot">
+                        {% if clip.is_mock %}<span class="tag-chip tag-chip--test" title="Kameratallennetta ei löytynyt, tämä on testisignaalivideo">TESTIVIDEO</span>{% endif %}
+                        <a class="btn btn--quiet" href="/api/video-clips/{{ clip.id }}/download" download>Lataa video</a>
+                    </div>
+                </div>
+            </li>
+            {% endfor %}
+        </ul>
+        {% elif any_approved %}
+        <div class="empty">
+            <strong>Hakuehdoilla ei löytynyt videoita</strong>
+            <p>Kokeile toista hakusanaa tai hevosta.</p>
+            <p><a class="btn" href="/web/videos">Näytä kaikki videot</a></p>
+        </div>
+        {% else %}
+        <div class="empty">
+            <strong>Hyväksyttyjä videoita ei vielä ole</strong>
+            <p>Kun merkitset leikkeen onnistuneeksi tarkastuksessa, se tallentuu tähän.</p>
+            <p><a class="btn" href="/web/nfc-events">Tarkasta leikkeet</a></p>
+        </div>
+        {% endif %}
+    </div>
+    <nav class="pager" aria-label="Sivutus">
+        {% if page > 1 %}<a class="btn" href="{{ page_url(page - 1) }}" rel="prev">Edellinen</a>{% else %}<span class="btn" aria-disabled="true">Edellinen</span>{% endif %}
+        <span class="pager__label">Sivu <span class="num">{{ page }}</span>/<span class="num">{{ pages }}</span></span>
+        {% if page < pages %}<a class="btn" href="{{ page_url(page + 1) }}" rel="next">Seuraava</a>{% else %}<span class="btn" aria-disabled="true">Seuraava</span>{% endif %}
+    </nav>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+    "use strict";
+    // "/" siirtää kohdistuksen hakukenttään (ei kirjoitettaessa kenttään)
+    document.addEventListener("keydown", function (e) {
+        var t = e.target;
+        if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
+        if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+        e.preventDefault();
+        document.getElementById("video-search").focus();
+    });
+    // Vain yksi video toistuu kerrallaan
+    document.querySelectorAll(".videogrid video").forEach(function (v) {
+        v.addEventListener("play", function () {
+            document.querySelectorAll(".videogrid video").forEach(function (o) { if (o !== v) o.pause(); });
+        });
+    });
+})();
+</script>
+{% endblock %}

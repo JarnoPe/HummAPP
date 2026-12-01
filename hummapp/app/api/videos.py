@@ -1,6 +1,6 @@
-from typing import Optional
+from typing import List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 
@@ -16,7 +16,7 @@ from app.config import settings
 from app.constants import ADMIN_ROLES, EDITOR_ROLES, ClipStatus
 from app.database import get_db
 from app.models import User
-from app.schemas import VideoClipResponse, VideoLinkResponse
+from app.schemas import ApprovedClipResponse, VideoClipResponse, VideoLinkResponse
 from app.services import video_review
 from app.services.video import validate_and_resolve_video_path
 
@@ -28,6 +28,31 @@ def _clip_or_404(db: Session, clip_id: int):
         return video_review.get_active_clip(db, clip_id)
     except video_review.ClipNotFound:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Videoleikettä ei löydy.")
+
+
+@router.get("", response_model=List[ApprovedClipResponse])
+def list_approved_clips(
+    horse_id: Optional[int] = None,
+    limit: int = Query(50, ge=1, le=200),
+    offset: int = Query(0, ge=0),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Listaa hyväksytyt videoleikkeet uusimmasta alkaen. Suodatus hevosen mukaan valinnainen."""
+    clips = video_review.approved_clips_query(db, horse_id=horse_id).offset(offset).limit(limit).all()
+    return [
+        ApprovedClipResponse(
+            id=c.id,
+            nfc_event_id=c.nfc_event_id,
+            horse_id=c.nfc_event.horse_id,
+            horse_name=c.nfc_event.horse.name if c.nfc_event.horse else None,
+            recorded_at=c.nfc_event.phone_timestamp,
+            location=c.nfc_event.location,
+            approved_at=c.approved_at,
+            is_mock=c.is_mock,
+        )
+        for c in clips
+    ]
 
 
 @router.get("/{clip_id}", response_model=VideoClipResponse)
