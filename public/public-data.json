@@ -1,8 +1,20 @@
 {
   "read_only": true,
-  "generated_at": "2026-11-30T12:11:54Z",
+  "generated_at": "2026-12-01T07:11:54Z",
   "drinking_horse_name": "Antero",
   "horses": [
+    {
+      "id": 4,
+      "name": "Ami",
+      "breed": null,
+      "birth_year": null,
+      "stall_box": null,
+      "description": null,
+      "active": true,
+      "created_at": "2026-12-01T06:32:41Z",
+      "notes": [],
+      "analyses": []
+    },
     {
       "id": 1,
       "name": "Antero",
@@ -16,6 +28,30 @@
       "analyses": []
     },
     {
+      "id": 3,
+      "name": "Cumu",
+      "breed": null,
+      "birth_year": null,
+      "stall_box": null,
+      "description": null,
+      "active": true,
+      "created_at": "2026-12-01T06:32:06Z",
+      "notes": [],
+      "analyses": []
+    },
+    {
+      "id": 5,
+      "name": "Nelli",
+      "breed": null,
+      "birth_year": null,
+      "stall_box": null,
+      "description": null,
+      "active": true,
+      "created_at": "2026-12-01T06:32:57Z",
+      "notes": [],
+      "analyses": []
+    },
+    {
       "id": 2,
       "name": "Sorppa",
       "breed": null,
@@ -24,6 +60,18 @@
       "description": null,
       "active": true,
       "created_at": "2026-11-20T12:04:58Z",
+      "notes": [],
+      "analyses": []
+    },
+    {
+      "id": 6,
+      "name": "Stella",
+      "breed": null,
+      "birth_year": null,
+      "stall_box": null,
+      "description": null,
+      "active": true,
+      "created_at": "2026-12-01T06:33:05Z",
       "notes": [],
       "analyses": []
     }
