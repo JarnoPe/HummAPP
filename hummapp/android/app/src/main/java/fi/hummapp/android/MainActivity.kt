@@ -47,6 +47,17 @@ class MainActivity : ComponentActivity() {
 
                 val mainTabs = listOf("dashboard", "nfc_scan", "water", "horses")
 
+                // Välilehdet: pino on aina [Katsaus, <välilehti>]. Välilehtien tilaa ei tallenneta
+                // (saveState/restoreState), koska muualta avattu NFC-näkymä jäi tallennetuksi
+                // Hevoset-välilehden pinoon ja Hevoset-välilehti palautti aina NFC-näkymän.
+                // Näkymä myös hakee tiedot uudelleen joka kerta, kun välilehti avataan.
+                fun navigateToTab(route: String) {
+                    navController.navigate(route) {
+                        popUpTo("dashboard")
+                        launchSingleTop = true
+                    }
+                }
+
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
                     topBar = {
@@ -65,11 +76,7 @@ class MainActivity : ComponentActivity() {
                                 NavigationBarItem(
                                     selected = currentRoute == "dashboard",
                                     onClick = {
-                                        navController.navigate("dashboard") {
-                                            popUpTo("dashboard") { saveState = true }
-                                            launchSingleTop = true
-                                            restoreState = true
-                                        }
+                                        navigateToTab("dashboard")
                                     },
                                     icon = { Icon(Icons.Default.Dashboard, contentDescription = "Katsaus") },
                                     label = { Text("Katsaus") }
@@ -77,11 +84,7 @@ class MainActivity : ComponentActivity() {
                                 NavigationBarItem(
                                     selected = currentRoute == "nfc_scan",
                                     onClick = {
-                                        navController.navigate("nfc_scan") {
-                                            popUpTo("dashboard") { saveState = true }
-                                            launchSingleTop = true
-                                            restoreState = true
-                                        }
+                                        navigateToTab("nfc_scan")
                                     },
                                     icon = { Icon(Icons.Default.Videocam, contentDescription = "NFC & Video") },
                                     label = { Text("NFC & Video") }
@@ -89,11 +92,7 @@ class MainActivity : ComponentActivity() {
                                 NavigationBarItem(
                                     selected = currentRoute == "water",
                                     onClick = {
-                                        navController.navigate("water") {
-                                            popUpTo("dashboard") { saveState = true }
-                                            launchSingleTop = true
-                                            restoreState = true
-                                        }
+                                        navigateToTab("water")
                                     },
                                     icon = { Icon(Icons.Default.WaterDrop, contentDescription = "Juominen") },
                                     label = { Text("Juominen") }
@@ -101,11 +100,7 @@ class MainActivity : ComponentActivity() {
                                 NavigationBarItem(
                                     selected = currentRoute == "horses",
                                     onClick = {
-                                        navController.navigate("horses") {
-                                            popUpTo("dashboard") { saveState = true }
-                                            launchSingleTop = true
-                                            restoreState = true
-                                        }
+                                        navigateToTab("horses")
                                     },
                                     icon = { Icon(Icons.Default.Pets, contentDescription = "Hevoset") },
                                     label = { Text("Hevoset") }
@@ -135,9 +130,9 @@ class MainActivity : ComponentActivity() {
                             DashboardScreen(
                                 repository = repository,
                                 tokenManager = tokenManager,
-                                onOpenWater = { navController.navigate("water") { launchSingleTop = true } },
-                                onOpenNfc = { navController.navigate("nfc_scan") { launchSingleTop = true } },
-                                onOpenHorses = { navController.navigate("horses") { launchSingleTop = true } },
+                                onOpenWater = { navigateToTab("water") },
+                                onOpenNfc = { navigateToTab("nfc_scan") },
+                                onOpenHorses = { navigateToTab("horses") },
                                 onLogout = {
                                     tokenManager.clear()
                                     loggedIn = false
@@ -168,9 +163,7 @@ class MainActivity : ComponentActivity() {
                                 onHorseClick = { horseId ->
                                     navController.navigate("horse_detail/$horseId")
                                 },
-                                onNfcClick = {
-                                    navController.navigate("nfc_scan") { launchSingleTop = true }
-                                },
+                                onNfcClick = { navigateToTab("nfc_scan") },
                                 onLogout = {
                                     tokenManager.clear()
                                     loggedIn = false

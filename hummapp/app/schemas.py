@@ -49,6 +49,16 @@ class HorseUpdate(BaseModel):
     active: Optional[bool] = None
 
 
+class NfcTagResponse(BaseModel):
+    id: int
+    horse_id: int
+    nfc_uid: str
+    active: bool
+    created_at: datetime.datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+
 class HorseResponse(BaseModel):
     id: int
     name: str
@@ -59,8 +69,15 @@ class HorseResponse(BaseModel):
     description: Optional[str] = None
     active: bool
     created_at: datetime.datetime
+    # Hevoseen yhdistetyt aktiiviset NFC-tagit (Android-sovellus näyttää nämä hevoslistassa ja -sivulla)
+    nfc_tags: List[NfcTagResponse] = []
 
     model_config = ConfigDict(from_attributes=True)
+
+    @field_validator("nfc_tags", mode="before")
+    @classmethod
+    def only_active_tags(cls, v):
+        return [t for t in (v or []) if getattr(t, "active", True)]
 
 
 # --- NFC Tagi ---
@@ -71,16 +88,6 @@ class NfcTagCreate(BaseModel):
     @classmethod
     def normalize_uid(cls, v: str) -> str:
         return normalize_nfc_uid(v)
-
-
-class NfcTagResponse(BaseModel):
-    id: int
-    horse_id: int
-    nfc_uid: str
-    active: bool
-    created_at: datetime.datetime
-
-    model_config = ConfigDict(from_attributes=True)
 
 
 # --- NFC Tapahtuma ---
