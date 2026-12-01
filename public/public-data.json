@@ -1,12 +1,12 @@
 {
   "read_only": true,
-  "generated_at": "2026-12-01T07:11:54Z",
+  "generated_at": "2026-12-01T09:11:54Z",
   "drinking_horse_name": "Antero",
   "horses": [
     {
       "id": 4,
       "name": "Ami",
-      "breed": null,
+      "breed": "Puoliverinen",
       "birth_year": null,
       "stall_box": null,
       "description": null,
@@ -30,7 +30,7 @@
     {
       "id": 3,
       "name": "Cumu",
-      "breed": null,
+      "breed": "Puoliverinen",
       "birth_year": null,
       "stall_box": null,
       "description": null,
@@ -42,7 +42,7 @@
     {
       "id": 5,
       "name": "Nelli",
-      "breed": null,
+      "breed": "Lv",
       "birth_year": null,
       "stall_box": null,
       "description": null,
@@ -66,7 +66,7 @@
     {
       "id": 6,
       "name": "Stella",
-      "breed": null,
+      "breed": "Lv",
       "birth_year": null,
       "stall_box": null,
       "description": null,
