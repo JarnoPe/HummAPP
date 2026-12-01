@@ -113,6 +113,18 @@ data class VideoClip(
     @SerializedName("is_mock") val isMock: Boolean = false
 )
 
+/** Hyväksytty videoleike Videot-välilehden listaan (GET /api/video-clips). */
+data class ApprovedClip(
+    val id: Int,
+    @SerializedName("nfc_event_id") val nfcEventId: Int,
+    @SerializedName("horse_id") val horseId: Int?,
+    @SerializedName("horse_name") val horseName: String?,
+    @SerializedName("recorded_at") val recordedAt: String,
+    val location: String?,
+    @SerializedName("approved_at") val approvedAt: String?,
+    @SerializedName("is_mock") val isMock: Boolean = false
+)
+
 data class VideoDownloadLink(
     val url: String,
     @SerializedName("expires_in_seconds") val expiresInSeconds: Int

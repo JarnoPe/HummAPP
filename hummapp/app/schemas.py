@@ -135,6 +135,18 @@ class VideoClipResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+class ApprovedClipResponse(BaseModel):
+    """Hyväksytty videoleike listanäkymää varten (hevonen ja leimaushetki mukana)."""
+    id: int
+    nfc_event_id: int
+    horse_id: Optional[int] = None
+    horse_name: Optional[str] = None
+    recorded_at: datetime.datetime
+    location: Optional[str] = None
+    approved_at: Optional[datetime.datetime] = None
+    is_mock: bool = False
+
+
 # --- Liikeanalyysit ---
 class MovementAnalysisCreate(BaseModel):
     horse_id: int

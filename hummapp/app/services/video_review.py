@@ -1,12 +1,14 @@
 """Videoleikkeiden tarkastus ja poisto – yhteinen logiikka API:lle ja web-UI:lle."""
 import datetime
 import logging
+from typing import Optional
 
-from sqlalchemy.orm import Session
+from sqlalchemy import or_
+from sqlalchemy.orm import Query, Session, contains_eager
 
 from app.config import settings
 from app.constants import ClipStatus
-from app.models import VideoClip, utc_now
+from app.models import Horse, NfcEvent, VideoClip, utc_now
 from app.services.system_events import record_system_event
 from app.services.video import validate_and_resolve_video_path
 
@@ -15,6 +17,23 @@ logger = logging.getLogger(__name__)
 
 class ClipNotFound(Exception):
     pass
+
+
+def approved_clips_query(db: Session, horse_id: Optional[int] = None, search: Optional[str] = None) -> Query:
+    """Hyväksytyt leikkeet uusimmasta vanhimpaan (leimaushetken mukaan), hevonen ja tapahtuma ladattuina."""
+    query = (
+        db.query(VideoClip)
+        .join(VideoClip.nfc_event)
+        .outerjoin(NfcEvent.horse)
+        .options(contains_eager(VideoClip.nfc_event).contains_eager(NfcEvent.horse))
+        .filter(VideoClip.status == ClipStatus.APPROVED.value, VideoClip.deleted_at.is_(None))
+    )
+    if horse_id is not None:
+        query = query.filter(NfcEvent.horse_id == horse_id)
+    if search:
+        like = f"%{search.strip()}%"
+        query = query.filter(or_(Horse.name.ilike(like), NfcEvent.location.ilike(like)))
+    return query.order_by(NfcEvent.phone_timestamp.desc(), VideoClip.id.desc())
 
 
 def get_active_clip(db: Session, clip_id: int) -> VideoClip:

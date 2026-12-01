@@ -114,7 +114,7 @@ fun NfcAndVideoScreen(
         topBar = {
             TopAppBar(
                 windowInsets = WindowInsets(0.dp),
-                title = { Text("NFC & Videoleikkuri", fontWeight = FontWeight.Bold, color = androidx.compose.ui.graphics.Color(0xFF1B325E)) },
+                title = { Text("Leimaukset", fontWeight = FontWeight.Bold, color = androidx.compose.ui.graphics.Color(0xFF1B325E)) },
                 actions = {
                     IconButton(onClick = { refreshEvents() }) {
                         Icon(Icons.Default.Refresh, contentDescription = "Päivitä lista")

@@ -51,6 +51,12 @@ interface HummApiService {
     @GET("/api/nfc-events/{id}")
     suspend fun getNfcEvent(@Path("id") id: Int): Response<NfcEventResponse>
 
+    @GET("/api/video-clips")
+    suspend fun getApprovedClips(
+        @Query("horse_id") horseId: Int? = null,
+        @Query("limit") limit: Int = 200
+    ): Response<List<ApprovedClip>>
+
     @GET("/api/video-clips/{id}")
     suspend fun getVideoClip(@Path("id") id: Int): Response<VideoClip>
 

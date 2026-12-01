@@ -28,7 +28,7 @@
             {{ clip_card({'event': clip.nfc_event, 'clip': clip}, '/web/horses/' ~ horse.id, show_horse=False, preload=loop.index <= 2) }}
             {% endfor %}
         </ul>
-        {% if video_clips|length > 10 %}<p class="small muted" style="margin-top: var(--space-3)">Näytetään 10 uusinta leikettä. Vanhemmat löytyvät <a href="/web/nfc-events?nayta=kaikki">Videot-sivulta</a>.</p>{% endif %}
+        {% if video_clips|length > 10 %}<p class="small muted" style="margin-top: var(--space-3)">Näytetään 10 uusinta leikettä. Vanhemmat löytyvät <a href="/web/nfc-events?nayta=kaikki">Leimaukset-sivulta</a>.</p>{% endif %}
         {% else %}
         <div class="panel"><div class="empty"><strong>Ei videoleikkeitä</strong><p>Leike syntyy, kun {{ horse.name }} talutetaan kameran ohi ja riimutagi luetaan.</p></div></div>
         {% endif %}

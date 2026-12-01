@@ -2,7 +2,7 @@ import pytest
 
 from app.models import NfcEvent, VideoClip, WaterMeasurement, utc_now
 
-PAGES = ["/", "/web/horses", "/web/horses/1", "/web/nfc-events", "/web/water", "/web/air", "/web/system"]
+PAGES = ["/", "/web/horses", "/web/horses/1", "/web/nfc-events", "/web/videos", "/web/water", "/web/air", "/web/system"]
 
 
 @pytest.fixture

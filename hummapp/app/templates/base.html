@@ -8,7 +8,7 @@
     <title>{% block title %}HummAPP{% endblock %} – HummAPP talliseuranta</title>
     <link rel="preload" href="/static/fonts/libre-franklin-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/static/fonts/carlito-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/static/css/style.css?v=3">
+    <link rel="stylesheet" href="/static/css/style.css?v=4">
     {% block head %}{% endblock %}
 </head>
 <body>
@@ -31,7 +31,8 @@
             {% if current_user %}
             {% set nav = [
                 ('/', 'dashboard', 'Katsaus'),
-                ('/web/nfc-events', 'events', 'Videot'),
+                ('/web/nfc-events', 'events', 'Leimaukset'),
+                ('/web/videos', 'videos', 'Videot'),
                 ('/web/horses', 'horses', 'Hevoset'),
                 ('/web/water', 'water', 'Juominen'),
                 ('/web/air', 'air', 'Talli-ilma'),
@@ -72,8 +73,11 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg>Katsaus
         </a>
         <a href="/web/nfc-events"{% if active_page == 'events' %} aria-current="page"{% endif %}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="13" height="13" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg>Videot
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2"/><path d="M8 12h8"/></svg>Leimaukset
             {% if pending_reviews %}<span class="count-badge" aria-label="{{ pending_reviews }} odottaa tarkastusta">{{ pending_reviews }}</span>{% endif %}
+        </a>
+        <a href="/web/videos"{% if active_page == 'videos' %} aria-current="page"{% endif %}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="13" height="13" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg>Videot
         </a>
         <a href="/web/horses"{% if active_page == 'horses' %} aria-current="page"{% endif %}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 20c-2.5-3-3-7-1.5-10.5S10 4 12 4s5 2 6.5 5.5S19.5 17 17 20"/><path d="M9.5 20v-3M14.5 20v-3"/></svg>Hevoset

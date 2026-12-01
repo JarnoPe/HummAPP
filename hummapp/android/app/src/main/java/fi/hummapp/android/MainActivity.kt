@@ -45,7 +45,7 @@ class MainActivity : ComponentActivity() {
                 var loggedIn by remember { mutableStateOf(tokenManager.isLoggedIn()) }
                 val startDestination = if (loggedIn) "dashboard" else "login"
 
-                val mainTabs = listOf("dashboard", "nfc_scan", "water", "horses")
+                val mainTabs = listOf("dashboard", "nfc_scan", "videos", "water", "horses")
 
                 // Välilehdet: pino on aina [Katsaus, <välilehti>]. Välilehtien tilaa ei tallenneta
                 // (saveState/restoreState), koska muualta avattu NFC-näkymä jäi tallennetuksi
@@ -86,8 +86,16 @@ class MainActivity : ComponentActivity() {
                                     onClick = {
                                         navigateToTab("nfc_scan")
                                     },
-                                    icon = { Icon(Icons.Default.Videocam, contentDescription = "NFC & Video") },
-                                    label = { Text("NFC & Video") }
+                                    icon = { Icon(Icons.Default.Nfc, contentDescription = "Leimaukset") },
+                                    label = { Text("Leimaukset") }
+                                )
+                                NavigationBarItem(
+                                    selected = currentRoute == "videos",
+                                    onClick = {
+                                        navigateToTab("videos")
+                                    },
+                                    icon = { Icon(Icons.Default.VideoLibrary, contentDescription = "Videot") },
+                                    label = { Text("Videot") }
                                 )
                                 NavigationBarItem(
                                     selected = currentRoute == "water",
@@ -151,6 +159,12 @@ class MainActivity : ComponentActivity() {
                                 onOpenVideo = { clipId ->
                                     navController.navigate("video_review/$clipId")
                                 }
+                            )
+                        }
+                        composable("videos") {
+                            ApprovedVideosScreen(
+                                repository = repository,
+                                onOpenVideo = { clipId -> navController.navigate("video_review/$clipId") }
                             )
                         }
                         composable("water") {

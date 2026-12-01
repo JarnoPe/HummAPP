@@ -170,7 +170,7 @@ fun DashboardScreen(
                         modifier = Modifier.weight(1f)
                     )
                     MetricSummaryCard(
-                        title = "NFC & Videot",
+                        title = "Leimaukset",
                         value = "${nfcEvents.size}",
                         subtitle = "Viimeisimmät tapahtumat",
                         accent = KaseCrimson,
@@ -335,7 +335,7 @@ fun DashboardScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text("Viimeisimmät NFC & Videot", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                            Text("Viimeisimmät leimaukset", fontWeight = FontWeight.Bold, fontSize = 16.sp)
                             TextButton(onClick = onOpenNfc) {
                                 Text("Avaa leikkuri →", fontSize = 12.sp)
                             }
