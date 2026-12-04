@@ -687,6 +687,17 @@ textarea.input { min-height: 88px; resize: vertical; }
 .notes li { padding: var(--space-3) 0; border-top: 1px solid var(--line); }
 .notes li:first-child { border-top: 0; }
 .notes__meta { font-size: var(--fs-xs); color: var(--ink-faint); margin-top: var(--space-1); }
+
+/* Liikeanalyysin PDF-raportti */
+.attachment { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-top: var(--space-3); }
+.attachment__meta { font-size: var(--fs-xs); color: var(--ink-muted); overflow-wrap: anywhere; }
+.attachment-change { margin-top: var(--space-2); }
+.attachment-change summary {
+    display: inline-flex; align-items: center; min-height: 44px;
+    font-size: var(--fs-sm); font-weight: 600; color: var(--petrol); cursor: pointer;
+}
+.attachment-change[open] summary { margin-bottom: var(--space-2); }
+.input--file { padding: var(--space-2); min-height: 44px; }
 .scroll-area { max-height: 460px; overflow-y: auto; }
 
 /* --- Kirjautuminen -------------------------------------------------------- */

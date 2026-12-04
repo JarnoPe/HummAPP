@@ -25,6 +25,10 @@ COLUMN_ADDITIONS = [
     ("users", "display_name", "VARCHAR(128)"),
     ("users", "token_version", "INTEGER NOT NULL DEFAULT 0"),
     ("users", "last_login_at", "DATETIME"),
+    ("movement_analyses", "pdf_stored_name", "VARCHAR(80)"),
+    ("movement_analyses", "pdf_original_name", "VARCHAR(255)"),
+    ("movement_analyses", "pdf_size_bytes", "INTEGER"),
+    ("movement_analyses", "pdf_uploaded_at", "DATETIME"),
 ]
 
 INDEXES = [

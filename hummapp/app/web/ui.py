@@ -57,6 +57,12 @@ FLASH_MESSAGES = {
     "tagi-virheellinen": ("error", "Tagin tunnisteen pitää olla 8–20 heksamerkkiä, esim. 04A31B92C56F80."),
     "muistiinpano-tallennettu": ("ok", "Muistiinpano tallennettu."),
     "analyysi-tallennettu": ("ok", "Liikeanalyysi tallennettu."),
+    "analyysi-pdf-tallennettu": ("ok", "Liikeanalyysi ja PDF-raportti tallennettu."),
+    "pdf-tallennettu": ("ok", "PDF-raportti liitetty analyysiin."),
+    "pdf-ei-pdf": ("error", "Tiedosto ei ole PDF. Valitse .pdf-päätteinen raportti."),
+    "pdf-liian-suuri": ("error", "PDF on liian suuri. Pienennä tiedostoa tai kysy ylläpitäjältä kokorajasta."),
+    "pdf-tyhja": ("error", "Valitse ensin PDF-tiedosto."),
+    "yhteenveto-puuttuu": ("error", "Kirjoita analyysille lyhyt yhteenveto."),
     "hyvaksytty": ("ok", "Leike hyväksytty."),
     "hylatty": ("ok", "Leike hylätty."),
     "poistettu": ("ok", "Leike poistettu."),
@@ -123,6 +129,15 @@ AIR_METRICS: List[AirMetric] = [
 ]
 
 ANTERO_NO_DRINK_ALERT_HOURS = 8
+
+
+def format_file_size(size_bytes: Optional[int]) -> str:
+    """Tiedostokoko suomalaisittain: 1,4 Mt / 820 kt."""
+    if not size_bytes:
+        return ""
+    if size_bytes >= 1024 * 1024:
+        return f"{format_number(size_bytes / (1024 * 1024), 1)} Mt"
+    return f"{max(1, round(size_bytes / 1024))} kt"
 
 
 def format_number(value: Optional[float], decimals: int = 1) -> str:

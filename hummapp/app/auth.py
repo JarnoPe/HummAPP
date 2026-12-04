@@ -19,6 +19,7 @@ oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/login", auto_error=False)
 
 COOKIE_NAME = "access_token"
 VIDEO_TOKEN_SCOPE = "video-download"
+ANALYSIS_PDF_TOKEN_SCOPE = "analysis-pdf"
 
 
 # --- Salasanat ---------------------------------------------------------------
@@ -68,6 +69,22 @@ def verify_video_link_token(token: str, clip_id: int) -> bool:
     except jwt.PyJWTError:
         return False
     return payload.get("scope") == VIDEO_TOKEN_SCOPE and payload.get("clip") == clip_id
+
+
+def create_analysis_pdf_link_token(analysis_id: int) -> str:
+    """Lyhytikäinen, yhteen analyysin PDF:ään rajattu token (Android avaa PDF:n selaimessa)."""
+    return create_access_token(
+        {"scope": ANALYSIS_PDF_TOKEN_SCOPE, "analysis": analysis_id},
+        datetime.timedelta(minutes=settings.VIDEO_LINK_EXPIRE_MINUTES),
+    )
+
+
+def verify_analysis_pdf_link_token(token: str, analysis_id: int) -> bool:
+    try:
+        payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
+    except jwt.PyJWTError:
+        return False
+    return payload.get("scope") == ANALYSIS_PDF_TOKEN_SCOPE and payload.get("analysis") == analysis_id
 
 
 def set_auth_cookie(response: Response, token: str) -> None:

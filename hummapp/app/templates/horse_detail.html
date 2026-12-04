@@ -64,7 +64,7 @@
             <div class="panel__head"><h2 id="analyysit">Liikeanalyysit</h2><span class="panel__note num">{{ horse.analyses|length }}</span></div>
             <div class="panel__body">
                 {% if can_edit %}
-                <form action="/web/horses/{{ horse.id }}/analyses" method="post">
+                <form action="/web/horses/{{ horse.id }}/analyses" method="post" enctype="multipart/form-data">
                     <div class="field">
                         <label for="method">Menetelmä</label>
                         <input class="input" id="method" name="analysis_method" required placeholder="Esim. visuaalinen askellusanalyysi">
@@ -73,15 +73,40 @@
                         <label for="summary">Yhteenveto</label>
                         <textarea class="input" id="summary" name="summary" required rows="3"></textarea>
                     </div>
+                    <div class="field">
+                        <label for="analysis-pdf">PDF-raportti (valinnainen)</label>
+                        <input class="input input--file" id="analysis-pdf" name="pdf" type="file" accept="application/pdf,.pdf" aria-describedby="analysis-pdf-hint">
+                        <p class="field__hint" id="analysis-pdf-hint">Esim. liikeanalyysipalvelun raportti. Enintään {{ analysis_pdf_max_mb }} Mt.</p>
+                    </div>
                     <div class="form-actions"><button type="submit" class="btn">Tallenna analyysi</button></div>
                 </form>
                 {% endif %}
                 <ul class="notes scroll-area" style="margin-top: var(--space-4)">
                     {% for a in horse.analyses|sort(attribute='analysis_timestamp', reverse=True) %}
-                    <li>
+                    <li id="analyysi-{{ a.id }}">
                         <h3>{{ a.analysis_method }}</h3>
                         <p style="margin-top: var(--space-1)">{{ a.summary }}</p>
                         <div class="notes__meta num">{{ a.author.username if a.author else 'Ylläpito' }}, {{ a.analysis_timestamp|local_time('%d.%m.%Y') }}</div>
+                        {% if a.has_pdf %}
+                        <div class="attachment">
+                            <a class="btn" href="/api/analyses/{{ a.id }}/pdf" target="_blank" rel="noopener">Avaa PDF-raportti</a>
+                            <span class="attachment__meta">{{ a.pdf_original_name }}{% if a.pdf_size_bytes %} · {{ a.pdf_size_bytes|file_size }}{% endif %}</span>
+                        </div>
+                        {% endif %}
+                        {% if can_edit %}
+                        <details class="attachment-change">
+                            <summary>{{ 'Vaihda PDF-raportti' if a.has_pdf else 'Liitä PDF-raportti' }}</summary>
+                            <form action="/web/analyses/{{ a.id }}/pdf" method="post" enctype="multipart/form-data"
+                                  {%- if a.has_pdf %} onsubmit='return confirm({{ ("Korvataanko PDF-raportti " ~ a.pdf_original_name ~ "? Nykyinen tiedosto poistetaan pysyvästi.")|tojson }})'{% endif %}>
+                                <div class="field">
+                                    <label for="pdf-{{ a.id }}">PDF-tiedosto</label>
+                                    <input class="input input--file" id="pdf-{{ a.id }}" name="pdf" type="file" accept="application/pdf,.pdf" required aria-describedby="pdf-{{ a.id }}-hint">
+                                    <p class="field__hint" id="pdf-{{ a.id }}-hint">Enintään {{ analysis_pdf_max_mb }} Mt.{% if a.has_pdf %} Uusi tiedosto korvaa nykyisen.{% endif %}</p>
+                                </div>
+                                <div class="form-actions"><button type="submit" class="btn">{{ 'Korvaa PDF' if a.has_pdf else 'Tallenna PDF' }}</button></div>
+                            </form>
+                        </details>
+                        {% endif %}
                     </li>
                     {% else %}
                     <li class="muted small">Ei vielä liikeanalyysejä.</li>

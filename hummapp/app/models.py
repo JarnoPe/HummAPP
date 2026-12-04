@@ -122,6 +122,15 @@ class MovementAnalysis(Base):
     status = Column(String(32), default="APPROVED", nullable=False)  # APPROVED, REJECTED, PENDING
     created_by = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     created_at = Column(DateTime, default=utc_now, nullable=False)
+    # PDF-raportti (esim. ulkoisen liikeanalyysipalvelun tulos). Tiedosto on ANALYSIS_FILES_PATH-kansiossa.
+    pdf_stored_name = Column(String(80), nullable=True)  # palvelimen antama nimi, ei käyttäjän syötettä
+    pdf_original_name = Column(String(255), nullable=True)  # näytetään käyttäjälle
+    pdf_size_bytes = Column(Integer, nullable=True)
+    pdf_uploaded_at = Column(DateTime, nullable=True)
+
+    @property
+    def has_pdf(self) -> bool:
+        return bool(self.pdf_stored_name)
 
     horse = relationship("Horse", back_populates="analyses")
     video_clip = relationship("VideoClip", back_populates="analyses")
