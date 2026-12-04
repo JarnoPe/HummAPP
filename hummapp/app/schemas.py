@@ -168,8 +168,17 @@ class MovementAnalysisResponse(BaseModel):
     status: str
     created_by: Optional[int] = None
     created_at: datetime.datetime
+    has_pdf: bool = False
+    pdf_original_name: Optional[str] = None
+    pdf_size_bytes: Optional[int] = None
+    pdf_uploaded_at: Optional[datetime.datetime] = None
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class AnalysisPdfLinkResponse(BaseModel):
+    url: str
+    expires_in_seconds: int
 
 
 # --- Muistiinpanot ---

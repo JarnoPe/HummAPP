@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Optional
 from urllib.parse import urlencode
 
-from fastapi import APIRouter, Depends, Form, HTTPException, Request, status
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile, status
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session, selectinload
@@ -28,6 +28,7 @@ from app.models import (
     VideoClip,
     WaterMeasurement,
 )
+from app.services import analysis_files
 from app.services import users as users_service
 from app.services import video_review
 from app.services.air_quality import air_quality_service
@@ -49,7 +50,9 @@ templates.env.globals.update(
     status_tone=ui.status_tone,
     event_error_text=ui.event_error_text,
     drinking_horse_name=settings.DRINKING_HORSE_NAME,
+    analysis_pdf_max_mb=settings.ANALYSIS_PDF_MAX_MB,
 )
+templates.env.filters["file_size"] = ui.format_file_size
 
 router = APIRouter(include_in_schema=False)
 
@@ -88,7 +91,9 @@ def require_web_admin(user: User = Depends(require_web_user)) -> User:
 
 def redirect(url: str, flash: Optional[str] = None) -> RedirectResponse:
     if flash:
-        url = f"{url}{'&' if '?' in url else '?'}ilmoitus={flash}"
+        # Ilmoitus ennen #-ankkuria, jotta selain vierittää oikeaan kohtaan
+        path, hash_mark, fragment = url.partition("#")
+        url = f"{path}{'&' if '?' in path else '?'}ilmoitus={flash}{hash_mark}{fragment}"
     return RedirectResponse(url=url, status_code=status.HTTP_302_FOUND)
 
 
@@ -272,20 +277,61 @@ def add_horse_note_post(horse_id: int, content: str = Form(...), db: Session = D
     return redirect(f"/web/horses/{horse_id}")
 
 
+def _has_file(upload: Optional[UploadFile]) -> bool:
+    # Tyhjä tiedostokenttä lähettää osan ilman tiedostonimeä
+    return bool(upload is not None and upload.filename)
+
+
 @router.post("/web/horses/{horse_id}/analyses")
 def add_horse_analysis_post(
     horse_id: int,
     analysis_method: str = Form(...),
     summary: str = Form(...),
+    pdf: Optional[UploadFile] = File(None),
     db: Session = Depends(get_db),
     user: User = Depends(require_web_editor),
 ):
-    if db.get(Horse, horse_id) and summary.strip():
-        db.add(MovementAnalysis(horse_id=horse_id, analysis_method=analysis_method.strip(),
-                                summary=summary.strip(), status="APPROVED", created_by=user.id))
-        db.commit()
-        return redirect(f"/web/horses/{horse_id}", "analyysi-tallennettu")
-    return redirect(f"/web/horses/{horse_id}")
+    back = f"/web/horses/{horse_id}"
+    if not db.get(Horse, horse_id):
+        return redirect("/web/horses")
+    if not summary.strip():
+        return redirect(back, "yhteenveto-puuttuu")
+    pdf_data = None
+    if _has_file(pdf):
+        # PDF tarkistetaan ennen tallennusta, jotta virhe ei jätä puolikasta analyysiä
+        try:
+            pdf_data, pdf_name = analysis_files.read_pdf_upload(pdf.file, pdf.filename)
+        except analysis_files.PdfUploadError as e:
+            return redirect(back, e.code)
+    analysis = MovementAnalysis(horse_id=horse_id, analysis_method=analysis_method.strip(),
+                                summary=summary.strip(), status="APPROVED", created_by=user.id)
+    db.add(analysis)
+    db.commit()
+    if pdf_data is not None:
+        analysis_files.store_pdf(db, analysis, pdf_data, pdf_name)
+        return redirect(back, "analyysi-pdf-tallennettu")
+    return redirect(back, "analyysi-tallennettu")
+
+
+@router.post("/web/analyses/{analysis_id}/pdf")
+def add_analysis_pdf_post(
+    analysis_id: int,
+    pdf: Optional[UploadFile] = File(None),
+    db: Session = Depends(get_db),
+    user: User = Depends(require_web_editor),
+):
+    analysis = db.get(MovementAnalysis, analysis_id)
+    if not analysis:
+        return redirect("/web/horses")
+    back = f"/web/horses/{analysis.horse_id}"
+    if not _has_file(pdf):
+        return redirect(back, "pdf-tyhja")
+    try:
+        data, name = analysis_files.read_pdf_upload(pdf.file, pdf.filename)
+    except analysis_files.PdfUploadError as e:
+        return redirect(back, e.code)
+    analysis_files.store_pdf(db, analysis, data, name)
+    return redirect(back, "pdf-tallennettu")
 
 
 # --- NFC-tapahtumat ja videoiden tarkastus -------------------------------------

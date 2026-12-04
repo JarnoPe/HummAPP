@@ -5,7 +5,9 @@
 # KÄYTTÖOHJE:
 # 1. Pysäytä kontti: docker compose stop hummapp
 # 2. Aja palautus: ./scripts/restore.sh /backups/hummapp_backup_YYYYMMDD_HHMMSS.db.gz
-# 3. Käynnistä kontti: docker compose start hummapp
+# 3. Palauta tarvittaessa liikeanalyysien PDF-raportit samalta päivältä:
+#    tar -xzf /backups/hummapp_analyses_YYYYMMDD_HHMMSS.tar.gz -C /data
+# 4. Käynnistä kontti: docker compose start hummapp
 # ==============================================================================
 
 set -euo pipefail

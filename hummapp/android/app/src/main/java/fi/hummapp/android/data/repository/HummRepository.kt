@@ -258,6 +258,18 @@ class HummRepository(
         }
     }
 
+    /** Lyhytikäinen linkki analyysin PDF-raporttiin (avataan selaimessa, ei paljasta istuntotokenia). */
+    suspend fun createAnalysisPdfLink(analysisId: Int): Result<String> {
+        return try {
+            val resp = api.createAnalysisPdfLink(analysisId)
+            val body = resp.body()
+            if (resp.isSuccessful && body != null) Result.success(tokenManager.getBaseUrl() + body.url)
+            else Result.failure(Exception("PDF-raportin avaaminen epäonnistui: ${resp.code()}"))
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
     suspend fun addAnalysis(req: AnalysisCreateRequest): Result<MovementAnalysis> {
         return try {
             val resp = api.addAnalysis(req)

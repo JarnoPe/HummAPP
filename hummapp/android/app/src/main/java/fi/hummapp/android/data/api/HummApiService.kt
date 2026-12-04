@@ -84,6 +84,9 @@ interface HummApiService {
     @POST("/api/analyses")
     suspend fun addAnalysis(@Body request: AnalysisCreateRequest): Response<MovementAnalysis>
 
+    @POST("/api/analyses/{id}/pdf-link")
+    suspend fun createAnalysisPdfLink(@Path("id") id: Int): Response<AnalysisPdfLink>
+
     @GET("/api/water")
     suspend fun getWaterMeasurements(@Query("limit") limit: Int = 100): Response<List<WaterMeasurement>>
 

@@ -1,5 +1,7 @@
 package fi.hummapp.android.ui.screens
 
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -8,6 +10,7 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -27,7 +30,9 @@ fun AnalysisScreen(
     var method by remember { mutableStateOf("Ulkoisen palvelun analyysi") }
     var summary by remember { mutableStateOf("") }
     var isSubmitting by remember { mutableStateOf(false) }
+    var pdfError by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
 
     fun loadAnalyses() {
         scope.launch {
@@ -111,6 +116,7 @@ fun AnalysisScreen(
             }
 
             Text(text = "Tallennetut tulokset (${analyses.size})", fontWeight = FontWeight.Bold)
+            pdfError?.let { Text(text = it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }
 
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
@@ -137,6 +143,27 @@ fun AnalysisScreen(
                                 fontSize = 10.sp,
                                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
                             )
+                            if (item.hasPdf) {
+                                OutlinedButton(
+                                    onClick = {
+                                        pdfError = null
+                                        scope.launch {
+                                            repository.createAnalysisPdfLink(item.id)
+                                                .onSuccess { url ->
+                                                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                                                }
+                                                .onFailure { err ->
+                                                    pdfError = err.localizedMessage ?: "PDF-raportin avaaminen epäonnistui"
+                                                }
+                                        }
+                                    },
+                                    modifier = Modifier.padding(top = 8.dp)
+                                ) {
+                                    Icon(Icons.Default.Description, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text("Avaa PDF-raportti", fontSize = 12.sp)
+                                }
+                            }
                         }
                     }
                 }

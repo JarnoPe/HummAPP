@@ -153,7 +153,14 @@ data class MovementAnalysis(
     @SerializedName("result_json") val resultJson: String?,
     val status: String,
     @SerializedName("created_by") val createdBy: Int?,
-    @SerializedName("created_at") val createdAt: String
+    @SerializedName("created_at") val createdAt: String,
+    @SerializedName("has_pdf") val hasPdf: Boolean = false,
+    @SerializedName("pdf_original_name") val pdfOriginalName: String? = null
+)
+
+data class AnalysisPdfLink(
+    val url: String,
+    @SerializedName("expires_in_seconds") val expiresInSeconds: Int
 )
 
 data class AnalysisCreateRequest(

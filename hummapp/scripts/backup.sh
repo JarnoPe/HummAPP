@@ -39,8 +39,17 @@ FINAL_BACKUP="${BACKUP_FILE}.gz"
 BACKUP_SIZE=$(ls -lh "${FINAL_BACKUP}" | awk '{print $5}')
 echo "${LOG_TAG} Varmuuskopiointi onnistui: ${FINAL_BACKUP} (Koko: ${BACKUP_SIZE})"
 
+# Liikeanalyysien PDF-raportit ovat tavallisia tiedostoja tietokannan ulkopuolella
+ANALYSIS_DIR="${ANALYSIS_FILES_PATH:-/data/analyses}"
+if [ -d "${ANALYSIS_DIR}" ] && [ -n "$(ls -A "${ANALYSIS_DIR}" 2>/dev/null)" ]; then
+    ANALYSIS_BACKUP="${BACKUP_DIR}/hummapp_analyses_${TIMESTAMP}.tar.gz"
+    echo "${LOG_TAG} Varmuuskopioidaan PDF-raportit: ${ANALYSIS_BACKUP}"
+    tar -czf "${ANALYSIS_BACKUP}" -C "$(dirname "${ANALYSIS_DIR}")" "$(basename "${ANALYSIS_DIR}")"
+fi
+
 # Säilytyskäytäntö: Poista yli 30 päivää vanhat varmuuskopiot
 echo "${LOG_TAG} Siivotaan yli 30 päivää vanhat kopiot..."
 find "${BACKUP_DIR}" -name "hummapp_backup_*.db.gz" -type f -mtime +30 -delete || true
+find "${BACKUP_DIR}" -name "hummapp_analyses_*.tar.gz" -type f -mtime +30 -delete || true
 
 echo "${LOG_TAG} Valmis: $(date)"

@@ -36,6 +36,11 @@ class Settings(BaseSettings):
     # --- Tietokanta ---
     DATABASE_PATH: str = "/data/hummapp.db"
 
+    # --- Liikeanalyysien PDF-liitteet ---
+    # Oletuksena tietokannan viereen (/data on NAS:lla pysyvä kansio, joka varmuuskopioidaan)
+    ANALYSIS_FILES_PATH: str = "/data/analyses"
+    ANALYSIS_PDF_MAX_MB: int = Field(20, ge=1, le=200)
+
     # --- Videot ja kamera ---
     VIDEO_OUTPUT_PATH: str = "/videos"
     CAMERA_SOURCE_PATH: str = "/camera"
