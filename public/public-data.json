@@ -1,6 +1,6 @@
 {
   "read_only": true,
-  "generated_at": "2026-12-01T09:11:54Z",
+  "generated_at": "2026-12-08T14:21:47Z",
   "drinking_horse_name": "Antero",
   "horses": [
     {
@@ -52,18 +52,6 @@
       "analyses": []
     },
     {
-      "id": 2,
-      "name": "Sorppa",
-      "breed": null,
-      "birth_year": null,
-      "stall_box": null,
-      "description": null,
-      "active": true,
-      "created_at": "2026-11-20T12:04:58Z",
-      "notes": [],
-      "analyses": []
-    },
-    {
       "id": 6,
       "name": "Stella",
       "breed": "Lv",
@@ -72,6 +60,18 @@
       "description": null,
       "active": true,
       "created_at": "2026-12-01T06:33:05Z",
+      "notes": [],
+      "analyses": []
+    },
+    {
+      "id": 2,
+      "name": "Vexi",
+      "breed": null,
+      "birth_year": null,
+      "stall_box": null,
+      "description": null,
+      "active": true,
+      "created_at": "2026-11-20T12:04:58Z",
       "notes": [],
       "analyses": []
     }
