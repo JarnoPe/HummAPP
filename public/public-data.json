@@ -1,6 +1,6 @@
 {
   "read_only": true,
-  "generated_at": "2026-12-08T14:21:47Z",
+  "generated_at": "2026-12-09T11:21:47Z",
   "drinking_horse_name": "Antero",
   "horses": [
     {
@@ -76,7 +76,19 @@
       "analyses": []
     }
   ],
-  "water_daily": [],
-  "water_measurements": [],
+  "water_daily": [
+    {
+      "date": "2026-12-09",
+      "total_liters": 7.8,
+      "measurement_count": 1
+    }
+  ],
+  "water_measurements": [
+    {
+      "id": 1,
+      "measured_at": "2026-12-09T10:45:00Z",
+      "liters": 7.772
+    }
+  ],
   "air_readings": []
 }
